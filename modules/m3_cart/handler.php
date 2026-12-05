@@ -114,11 +114,6 @@ if ($method === 'PATCH' && $rest !== '') {
 
     $data = json_body();
     $qty = filter_var($data['qty'] ?? null, FILTER_VALIDATE_INT);
-    if ($qty === false || $qty < 1) {
-        $errors = [];
-        $errors['qty'] = 'must be >= 1';
-        send_error(422, 'VALIDATION', ['fields' => $errors]);
-    }
 
     $sql = 'UPDATE cart_items SET qty = ? WHERE id = ? AND user_id = ?';
     $stmt = $pdo->prepare($sql);
