@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Orders</title>
+</head>
+<body>
+  <header>
+    <h1>My Orders</h1>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../m3_cart/index.html">My Cart</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <p id="message"></p>
+
+    <section>
+      <h2>Checkout</h2>
+      <button id="checkout-btn">Place order</button>
+    </section>
+
+    <section>
+      <h2>Order history</h2>
+      <table id="orders-table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2 id="details-title">Order details</h2>
+      <table id="items-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Unit price</th>
+          </tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="../app.js"></script>
+  <script src="orders.js"></script>
+</body>
+</html>
