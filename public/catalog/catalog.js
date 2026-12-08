@@ -45,11 +45,23 @@ function productCard(product) {
     addText(card, 'p', categoryNames[product.category_id] || 'Category ' + product.category_id);
     addText(card, 'p', '$' + product.price);
     addText(card, 'p', 'Stock: ' + product.stock);
+
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'View details';
-    button.addEventListener('click', function () { showProduct(product.id); });
+    button.addEventListener('click', function () {
+        showProduct(product.id);
+    });
     card.appendChild(button);
+
+    const cartButton = document.createElement('button');
+    cartButton.type = 'button';
+    cartButton.textContent = 'Add to Cart';
+    cartButton.addEventListener('click', function () {
+        addToCart(product.id);
+    });
+    card.appendChild(cartButton);
+
     return card;
 }
 
@@ -61,7 +73,9 @@ async function loadCatalog() {
         return;
     }
     list.textContent = '';
-    for (const product of result.data) list.appendChild(productCard(product));
+    for (const product of result.data) {
+        list.appendChild(productCard(product));
+    }
     statusText.textContent = result.data.length ? result.data.length + ' product(s) found.' : 'No products found.';
 }
 
@@ -91,8 +105,34 @@ document.getElementById('close-details').addEventListener('click', function () {
     details.hidden = true;
 });
 
+async function addToCart(id) {
+    hideBanner();
+
+    const response = await apiFetch('/api/cart', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            product_id: id,
+            qty: 1
+        })
+    });
+
+    if (!response) return;
+
+    if (response.status === 201) {
+        statusText.textContent = 'Product added to cart.';
+    } else if (response.status === 401) {
+        showBanner('Please log in first.');
+    } else {
+        showBanner('Unable to add product to cart.');
+    }
+}
+
 async function startCatalog() {
     await loadCategories();
     await loadCatalog();
 }
+
 startCatalog();
