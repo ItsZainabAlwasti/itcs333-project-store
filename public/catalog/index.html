@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Products | Campus Marketplace</title>
+    <link rel="stylesheet" href="catalog.css">
+    <script src="../app.js" defer></script>
+    <script src="catalog.js" defer></script>
+</head>
+<body>
+    <header><h1>Campus Marketplace</h1><nav><a href="../index.html">Home</a></nav></header>
+    <main>
+        <div id="error-banner" role="alert" class="error-banner"></div>
+        <h2>Products</h2>
+        <form id="filters" method="get" action="index.html">
+            <label for="search">Search products</label>
+            <input id="search" name="q" type="search" placeholder="Product name">
+            <label for="category">Category</label>
+            <select id="category" name="category_id"><option value="">All categories</option></select>
+            <button type="submit">Search</button>
+            <a href="index.html">Clear filters</a>
+        </form>
+        <p id="catalog-status" role="status"></p>
+        <section id="catalog-list" class="products" aria-label="Products"></section>
+        <section id="details" hidden aria-labelledby="details-title">
+            <h2 id="details-title">Product details</h2>
+            <div id="detail-content"></div>
+            <button type="button" id="close-details">Close details</button>
+        </section>
+    </main>
+</body>
+</html>
