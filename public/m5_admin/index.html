@@ -7,10 +7,21 @@
   <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
-  <h1>M5 Admin Dashboard</h1>
-  <p><a href="../index.html">Back to Marketplace</a></p>
+   <header>
+    <h1>Campus Marketplace</h1>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../m2_catalog/index.html">Products</a>
+      <a href="../m1_auth/index.html">Login</a>
+      <a href="../m3_cart/index.html">My Cart</a>
+      <a href="../m4_orders/index.html">My Orders</a>
+      <a href="../m5_admin/index.html">Admin</a>
+    </nav>
+  </header>
 
   <div id="error-banner"></div>
+  <main>
+  <h2>Admin Dashboard</h2>
 
   <section>
     <h2>1. Admin Login</h2>
@@ -26,6 +37,7 @@
     <button id="me-btn" type="button">Check Session (/me)</button>
     <div id="auth-status" class="msg"></div>
   </section>
+  
 
   <section>
     <h2>2. Create Product (POST /api/admin/products)</h2>
@@ -92,6 +104,7 @@
       <tbody id="sales-body"></tbody>
     </table>
   </section>
+   </main>
 
   <script src="../app.js"></script>
   <script src="admin.js"></script>
