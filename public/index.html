@@ -35,5 +35,23 @@
     </section>
   </main>
   <script src="app.js"></script>
+  <script>
+document.getElementById('logout-btn').addEventListener('click', async function () {
+    try {
+        const response = await fetch('/api/auth/logout', {
+            method: 'POST',
+            credentials: 'same-origin'
+        });
+
+        if (response.ok) {
+            window.location.href = 'm1_auth/index.html';
+        } else {
+            alert('Logout failed');
+        }
+    } catch (error) {
+        alert('Unable to connect to the server');
+    }
+});
+</script>
 </body>
 </html>
