@@ -8,8 +8,10 @@ header {
     border-bottom: 2px solid #1a4f8a;
 }
 
-header a {
-    margin-right: 12px;
+nav {
+    display: flex;
+    gap: 20px;
+    align-items: center;
 }
 
 main {

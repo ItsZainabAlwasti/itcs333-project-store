@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const totalCell = document.createElement('td');
         totalCell.textContent = Number(order.total).toFixed(2);
         const dateCell = document.createElement('td');
-        dateCell.textContent = order.created_at;
+        dateCell.textContent = new Date(order.created_at).toLocaleDateString();
         const actionsCell = document.createElement('td');
         const viewButton = document.createElement('button');
         viewButton.textContent = 'View';
