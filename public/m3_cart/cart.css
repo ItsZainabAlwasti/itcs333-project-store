@@ -64,3 +64,15 @@ nav {
   gap: 20px;
   align-items: center;
 }
+.checkout-link {
+  display: inline-block;
+  background: #2563eb;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.checkout-link:hover {
+  background: #1d4ed8;
+}
