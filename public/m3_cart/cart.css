@@ -58,3 +58,9 @@ button {
 button:hover {
   background: #1d4ed8;
 }
+
+nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}

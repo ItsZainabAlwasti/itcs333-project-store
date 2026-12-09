@@ -14,3 +14,4 @@ button { cursor: pointer; background: #2563eb; color: white; }
 a {
   color: #2563eb;
 }
+nav { display: flex; gap: 20px; align-items: center; }
