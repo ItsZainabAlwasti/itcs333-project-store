@@ -5,7 +5,7 @@ body {
 
 header {
   padding: 16px 24px;
-  border-bottom: 2px solid #1a4f8a;
+  border-bottom: 2px solid #2563eb;
 }
 
 main {
@@ -41,4 +41,20 @@ th, td {
 .total {
   font-weight: bold;
   font-size: 18px;
+}
+a {
+  color: #2563eb;
+}
+button {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+button:hover {
+  background: #1d4ed8;
 }
