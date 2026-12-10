@@ -49,18 +49,32 @@ if ($method === 'POST' && $rest === '') {
         send_error(400, 'CART_EMPTY');
     }
 
-    // 2) check stock and calculate the total
-    $total = 0;
+    // 2) group the same product together (e.g. Pen 1 + Pen 1 + Pen 1 = Pen 3)
+    $products = [];
     foreach ($cart as $line) {
-        if ((int) $line['qty'] > (int) $line['stock']) {
-            send_error(409, 'INSUFFICIENT_STOCK', ['product_id' => (int) $line['product_id']]);
+        $productId = (int) $line['product_id'];
+        if (!isset($products[$productId])) {
+            $products[$productId] = [
+                'qty' => 0,
+                'price' => (float) $line['price'],
+                'stock' => (int) $line['stock'],
+            ];
         }
-        $total = $total + ((float) $line['price'] * (int) $line['qty']);
+        $products[$productId]['qty'] = $products[$productId]['qty'] + (int) $line['qty'];
+    }
+
+    // 3) check stock and calculate the total
+    $total = 0;
+    foreach ($products as $productId => $product) {
+        if ($product['qty'] > $product['stock']) {
+            send_error(409, 'INSUFFICIENT_STOCK', ['product_id' => $productId]);
+        }
+        $total = $total + ($product['price'] * $product['qty']);
     }
     $total = round($total, 2);
     $createdAt = gmdate('Y-m-d\TH:i:s\Z');
 
-    // 3) save everything together (all or nothing)
+    // 4) save everything together (all or nothing)
     $pdo->beginTransaction();
 
     $orderId = db_insert_and_get_id($pdo, 'orders', [
@@ -73,10 +87,9 @@ if ($method === 'POST' && $rest === '') {
     $lowerStock = $pdo->prepare('UPDATE products SET stock = stock - ? WHERE id = ?');
 
     $items = [];
-    foreach ($cart as $line) {
-        $productId = (int) $line['product_id'];
-        $qty = (int) $line['qty'];
-        $price = (float) $line['price'];
+    foreach ($products as $productId => $product) {
+        $qty = $product['qty'];
+        $price = $product['price'];
 
         $addItem->execute([$orderId, $productId, $qty, $price]);
         $lowerStock->execute([$qty, $productId]);
