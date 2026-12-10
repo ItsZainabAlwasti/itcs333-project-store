@@ -54,9 +54,23 @@ document.getElementById('login-btn').addEventListener('click', async () => {
   });
   if (!res) return;
   const data = await parseJsonSafe(res);
+
+  if (!res.ok) {
+    document.getElementById('auth-status').textContent =
+      formatMessage(res, data, '');
+    return;
+  }
+
+  if (Number(data.is_admin) !== 1) {
+    await apiFetch(endpoint('/auth/logout'), { method: 'POST' });
+    document.getElementById('auth-status').textContent =
+      'Error (403): Admin access required';
+    return;
+  }
+
   const name = data.username || username;
   document.getElementById('auth-status').textContent =
-    formatMessage(res, data, `Logged in successfully as ${name}`);
+    `Logged in successfully as ${name} (Admin)`;
 });
 
 document.getElementById('me-btn').addEventListener('click', async () => {
@@ -64,7 +78,8 @@ document.getElementById('me-btn').addEventListener('click', async () => {
   const res = await apiFetch(endpoint('/auth/me'));
   if (!res) return;
   const data = await parseJsonSafe(res);
-  const info = data.username ? `Active session: ${data.username} (Admin)` : 'Session active';
+  const role = Number(data.is_admin) === 1 ? 'Admin' : 'Student';
+  const info = data.username ? `Active session: ${data.username} (${role})` : 'Session active';
   document.getElementById('auth-status').textContent =
     formatMessage(res, data, info);
 });
