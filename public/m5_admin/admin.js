@@ -14,6 +14,35 @@ async function parseJsonSafe(res) {
   }
 }
 
+// دالة لتنسيق الرسائل بدون أقواس JSON
+function formatMessage(res, data, successText) {
+  if (res.ok) {
+    return successText;
+  }
+  if (data.fields && typeof data.fields === 'object') {
+    const details = Object.entries(data.fields)
+      .map(([field, msg]) => `${field}: ${msg}`)
+      .join(', ');
+    return `Error (${res.status}): ${details}`;
+  }
+  if (data.message) {
+    return `Error (${res.status}): ${data.message}`;
+  }
+  if (data.error) {
+    return `Error (${res.status}): ${data.error}`;
+  }
+  return `Error (${res.status})`;
+}
+
+// دالة لتنسيق التاريخ والوقت (فصل T بمسافة وحذف Z)
+function formatDateTime(isoStr) {
+  if (!isoStr) return '';
+  // لإظهار التاريخ والوقت بمسافة واضحة بينهم:
+  return String(isoStr).replace('T', '  ').replace('Z', '');
+  // ملاحظة: لو تبين التاريخ فقط بدون وقت، بدّلي السطر اللي فوق بهذا:
+  // return String(isoStr).split('T')[0];
+}
+
 document.getElementById('login-btn').addEventListener('click', async () => {
   hideBanner();
   const username = document.getElementById('username').value.trim();
@@ -25,8 +54,9 @@ document.getElementById('login-btn').addEventListener('click', async () => {
   });
   if (!res) return;
   const data = await parseJsonSafe(res);
+  const name = data.username || username;
   document.getElementById('auth-status').textContent =
-    res.ok ? `Logged in (${res.status}): ${JSON.stringify(data)}` : `Error (${res.status}): ${JSON.stringify(data)}`;
+    formatMessage(res, data, `Logged in successfully as ${name}`);
 });
 
 document.getElementById('me-btn').addEventListener('click', async () => {
@@ -34,7 +64,9 @@ document.getElementById('me-btn').addEventListener('click', async () => {
   const res = await apiFetch(endpoint('/auth/me'));
   if (!res) return;
   const data = await parseJsonSafe(res);
-  document.getElementById('auth-status').textContent = `Session (${res.status}): ${JSON.stringify(data)}`;
+  const info = data.username ? `Active session: ${data.username} (Admin)` : 'Session active';
+  document.getElementById('auth-status').textContent =
+    formatMessage(res, data, info);
 });
 
 document.getElementById('create-btn').addEventListener('click', async () => {
@@ -55,7 +87,11 @@ document.getElementById('create-btn').addEventListener('click', async () => {
   if (res.status === 201 && data.id) {
     document.getElementById('prod-id').value = data.id;
   }
-  document.getElementById('create-result').textContent = `Response (${res.status}): ${JSON.stringify(data)}`;
+  const okMsg = data.id
+    ? `Product created successfully (ID: ${data.id})`
+    : 'Product created successfully';
+  document.getElementById('create-result').textContent =
+    formatMessage(res, data, okMsg);
 });
 
 document.getElementById('update-btn').addEventListener('click', async () => {
@@ -74,7 +110,8 @@ document.getElementById('update-btn').addEventListener('click', async () => {
   });
   if (!res) return;
   const data = await parseJsonSafe(res);
-  document.getElementById('manage-result').textContent = `Response (${res.status}): ${JSON.stringify(data)}`;
+  document.getElementById('manage-result').textContent =
+    formatMessage(res, data, `Product #${id} updated successfully`);
 });
 
 document.getElementById('delete-btn').addEventListener('click', async () => {
@@ -85,7 +122,8 @@ document.getElementById('delete-btn').addEventListener('click', async () => {
   });
   if (!res) return;
   const data = await parseJsonSafe(res);
-  document.getElementById('manage-result').textContent = `Response (${res.status}): ${JSON.stringify(data)}`;
+  document.getElementById('manage-result').textContent =
+    formatMessage(res, data, `Product #${id} deleted successfully`);
 });
 
 document.getElementById('sales-btn').addEventListener('click', async () => {
@@ -95,7 +133,7 @@ document.getElementById('sales-btn').addEventListener('click', async () => {
   const data = await parseJsonSafe(res);
   const tbody = document.getElementById('sales-body');
   if (!res.ok) {
-    document.getElementById('sales-revenue').textContent = `Error (${res.status}): ${JSON.stringify(data)}`;
+    document.getElementById('sales-revenue').textContent = formatMessage(res, data, '');
     tbody.innerHTML = '';
     return;
   }
@@ -106,7 +144,7 @@ document.getElementById('sales-btn').addEventListener('click', async () => {
       <td>${escapeHtml(r.order_id)}</td>
       <td>${escapeHtml(r.user_id)}</td>
       <td>${escapeHtml(r.total)}</td>
-      <td>${escapeHtml(r.created_at)}</td>
+      <td>${escapeHtml(formatDateTime(r.created_at))}</td>
     </tr>
   `).join('');
 });
