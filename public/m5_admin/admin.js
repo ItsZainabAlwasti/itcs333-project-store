@@ -38,32 +38,6 @@ function formatDateTime(isoStr) {
   return String(isoStr).replace('T', '  ').replace('Z', '');
 }
 
-document.getElementById('login-btn').addEventListener('click', async () => {
-  hideBanner();
-  const username = document.getElementById('username').value.trim();
-  const password = document.getElementById('password').value;
-  const res = await apiFetch(endpoint('/auth/login'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password })
-  });
-  if (!res) return;
-  const data = await parseJsonSafe(res);
-  const name = data.username || username;
-  document.getElementById('auth-status').textContent =
-    formatMessage(res, data, `Logged in successfully as ${name}`);
-});
-
-document.getElementById('me-btn').addEventListener('click', async () => {
-  hideBanner();
-  const res = await apiFetch(endpoint('/auth/me'));
-  if (!res) return;
-  const data = await parseJsonSafe(res);
-  const info = data.username ? `Active session: ${data.username} (Admin)` : 'Session active';
-  document.getElementById('auth-status').textContent =
-    formatMessage(res, data, info);
-});
-
 document.getElementById('create-btn').addEventListener('click', async () => {
   hideBanner();
   const payload = {
