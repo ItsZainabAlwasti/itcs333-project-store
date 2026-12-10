@@ -14,7 +14,6 @@ async function parseJsonSafe(res) {
   }
 }
 
-// دالة لتنسيق الرسائل بدون أقواس JSON
 function formatMessage(res, data, successText) {
   if (res.ok) {
     return successText;
@@ -34,13 +33,9 @@ function formatMessage(res, data, successText) {
   return `Error (${res.status})`;
 }
 
-// دالة لتنسيق التاريخ والوقت (فصل T بمسافة وحذف Z)
 function formatDateTime(isoStr) {
   if (!isoStr) return '';
-  // لإظهار التاريخ والوقت بمسافة واضحة بينهم:
   return String(isoStr).replace('T', '  ').replace('Z', '');
-  // ملاحظة: لو تبين التاريخ فقط بدون وقت، بدّلي السطر اللي فوق بهذا:
-  // return String(isoStr).split('T')[0];
 }
 
 document.getElementById('login-btn').addEventListener('click', async () => {
@@ -54,23 +49,9 @@ document.getElementById('login-btn').addEventListener('click', async () => {
   });
   if (!res) return;
   const data = await parseJsonSafe(res);
-
-  if (!res.ok) {
-    document.getElementById('auth-status').textContent =
-      formatMessage(res, data, '');
-    return;
-  }
-
-  if (Number(data.is_admin) !== 1) {
-    await apiFetch(endpoint('/auth/logout'), { method: 'POST' });
-    document.getElementById('auth-status').textContent =
-      'Error (403): Admin access required';
-    return;
-  }
-
   const name = data.username || username;
   document.getElementById('auth-status').textContent =
-    `Logged in successfully as ${name} (Admin)`;
+    formatMessage(res, data, `Logged in successfully as ${name}`);
 });
 
 document.getElementById('me-btn').addEventListener('click', async () => {
@@ -78,8 +59,7 @@ document.getElementById('me-btn').addEventListener('click', async () => {
   const res = await apiFetch(endpoint('/auth/me'));
   if (!res) return;
   const data = await parseJsonSafe(res);
-  const role = Number(data.is_admin) === 1 ? 'Admin' : 'Student';
-  const info = data.username ? `Active session: ${data.username} (${role})` : 'Session active';
+  const info = data.username ? `Active session: ${data.username} (Admin)` : 'Session active';
   document.getElementById('auth-status').textContent =
     formatMessage(res, data, info);
 });
